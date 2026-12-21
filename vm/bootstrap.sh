@@ -9,7 +9,8 @@ set -euo pipefail
 
 INSTALL_DIR="/opt/lt-lab"
 STATE_DIR="/var/lib/lt-lab"
-BIN_LINK="/usr/local/bin/lt-lab"
+# Rocky/RHEL sudo secure_path excludes /usr/local/bin by default; /usr/bin is always in secure_path.
+BIN_LINK="/usr/bin/lt-lab"
 SYNC_ONLY="false"
 
 usage() {

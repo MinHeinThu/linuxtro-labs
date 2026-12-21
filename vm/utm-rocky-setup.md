@@ -67,7 +67,7 @@ sudo bash vm/bootstrap.sh
 What `vm/bootstrap.sh` does safely:
 - Installs standard Rocky Linux troubleshooting/sysadmin packages (`lvm2`, `xfsprogs`, `firewalld`, `nginx`, `policycoreutils-python-utils`, `strace`, `sysstat`, `bind-utils`, `rsync`, `jq`, `curl`, `python3`).
 - Creates `/opt/lt-lab` (`root:root`, `chmod 700`) and `/var/lib/lt-lab` (`root:root`, `chmod 700`) so mission `setup`/`break`/`check` scripts stay hidden from normal users (**anti-spoiler**).
-- Syncs `cli/` and `missions/` into `/opt/lt-lab` and links `/usr/local/bin/lt-lab` (once Fraction 3 adds `cli/lt-lab`).
+- Syncs `cli/` and `missions/` into `/opt/lt-lab` and links `/usr/bin/lt-lab` (in Rocky Linux's default `sudo` `secure_path`, once Fraction 3 adds `cli/lt-lab`).
 
 Whenever you pull new missions later inside the VM, just refresh with:
 ```bash
