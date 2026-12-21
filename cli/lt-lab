@@ -175,6 +175,103 @@ cmd_list() {
   fi
 }
 
+# Render Markdown cleanly for terminal reading (strips raw **, `, ``` fences, adds ANSI styling).
+render_md() {
+  local file="$1"
+  local use_color="0"
+  [[ -t 1 ]] && use_color="1"
+
+  if ! command -v python3 >/dev/null 2>&1; then
+    cat "${file}"
+    return 0
+  fi
+
+  python3 - "${file}" "${use_color}" <<'PYEOF'
+import re
+import sys
+
+path = sys.argv[1]
+color = sys.argv[2] == "1"
+
+BOLD = "\033[1m" if color else ""
+DIM = "\033[90m" if color else ""
+BLUE = "\033[34m" if color else ""
+CYAN = "\033[36m" if color else ""
+YELLOW = "\033[33m" if color else ""
+RESET = "\033[0m" if color else ""
+
+def fmt_inline(s: str) -> str:
+    # Inline code `...` -> clean cyan without backticks
+    s = re.sub(r"`([^`]+)`", lambda m: f"{CYAN}{m.group(1)}{RESET}", s)
+    # Bold **...** -> ANSI bold without stars
+    s = re.sub(r"\*\*([^*]+)\*\*", lambda m: f"{BOLD}{m.group(1)}{RESET}", s)
+    # Italic *...* (only when not a bullet/glob)
+    s = re.sub(r"(?<!\S)\*([^*\n]+)\*(?!\S)", lambda m: f"{DIM}{m.group(1)}{RESET}", s)
+    return s
+
+in_code = False
+with open(path, encoding="utf-8") as fh:
+    for raw in fh:
+        line = raw.rstrip("\n")
+        stripped = line.strip()
+
+        if stripped.startswith("```"):
+            in_code = not in_code
+            continue
+
+        if in_code:
+            print(f"    {CYAN}{line}{RESET}")
+            continue
+
+        if line.startswith("# "):
+            title = fmt_inline(line[2:].strip())
+            bar = "=" * min(72, max(24, len(re.sub(r"\033\[[0-9;]*m", "", title))))
+            print(f"{BOLD}{BLUE}{title}{RESET}")
+            print(f"{DIM}{bar}{RESET}")
+        elif line.startswith("## "):
+            heading = fmt_inline(line[3:].strip())
+            print(f"\n{BOLD}{heading}{RESET}")
+        elif line.startswith("### "):
+            heading = fmt_inline(line[4:].strip())
+            print(f"{BOLD}{DIM}{heading}{RESET}")
+        elif line.startswith("> "):
+            quote = fmt_inline(line[2:].strip())
+            print(f"  {YELLOW}| {quote}{RESET}")
+        elif re.match(r"^\s*-\s+", line):
+            indent = len(line) - len(line.lstrip(" "))
+            body = fmt_inline(re.sub(r"^\s*-\s+", "", line))
+            print(f"{' ' * (indent + 2)}• {body}")
+        else:
+            print(fmt_inline(line))
+PYEOF
+}
+
+render_inline_text() {
+  local text="$1"
+  local use_color="0"
+  [[ -t 1 ]] && use_color="1"
+
+  if ! command -v python3 >/dev/null 2>&1; then
+    printf '%s\n' "${text}"
+    return 0
+  fi
+
+  python3 - "${use_color}" "${text}" <<'PYEOF'
+import re
+import sys
+
+color = sys.argv[1] == "1"
+text = sys.argv[2]
+BOLD = "\033[1m" if color else ""
+CYAN = "\033[36m" if color else ""
+RESET = "\033[0m" if color else ""
+
+text = re.sub(r"`([^`]+)`", lambda m: f"{CYAN}{m.group(1)}{RESET}", text)
+text = re.sub(r"\*\*([^*]+)\*\*", lambda m: f"{BOLD}{m.group(1)}{RESET}", text)
+print(text)
+PYEOF
+}
+
 cmd_info() {
   local id="${1:-}"
   local doc="${2:-auto}"
@@ -202,7 +299,7 @@ cmd_info() {
   esac
 
   [[ -f "${file}" ]] || die "Document not found: ${file}"
-  cat "${file}"
+  render_md "${file}"
 }
 
 cmd_start() {
@@ -229,11 +326,11 @@ cmd_start() {
   if [[ "${mode}" == "incident" ]]; then
     state_update "${id}" '.activePhase = "incident" | .assisted = false | .maxHintTier = 0'
     printf '\n'
-    cat "${mdir}/03-incident.md"
+    render_md "${mdir}/03-incident.md"
   else
     state_update "${id}" '.activePhase = "build"'
     printf '\n'
-    cat "${mdir}/02-blueprint.md"
+    render_md "${mdir}/02-blueprint.md"
   fi
 
   printf '\n%sNext:%s Investigate/work on your VM, then run: %ssudo lt-lab check %s%s\n' \
@@ -313,7 +410,7 @@ cmd_hint() {
   fi
 
   printf '%s[%s · %s]%s\n' "${C_YELLOW}" "${id}" "${label}" "${C_RESET}"
-  printf '%s\n' "${text}"
+  render_inline_text "${text}"
   if [[ "${tier}" -lt 4 ]]; then
     printf '\n%sStill stuck? Escalate one notch: sudo lt-lab hint %s --tier %d%s\n' \
       "${C_DIM}" "${id}" "$((tier + 1))" "${C_RESET}"
@@ -399,7 +496,7 @@ cmd_postmortem() {
   if [[ "${passed}" != "true" && "${force}" != "--force" ]]; then
     die "Post-mortem is locked until you pass Stage 4 Cold Incident (or pass --force to view early)."
   fi
-  cat "${pm}"
+  render_md "${pm}"
 }
 
 cmd_clean() {
