@@ -1,0 +1,14 @@
+{
+  "build": {
+    "tier1": "Check all 4 layers: (1) `ip -4 -br addr` for your VM's real IP, (2) `getent hosts api.lt-lab.local`, (3) `sudo ss -tlnp | grep 8082`, (4) `sudo firewall-cmd --list-all` and `sudo firewall-cmd --permanent --list-ports`.",
+    "tier2": "After adding a port with `firewall-cmd --permanent --add-port=8082/tcp`, you MUST run `sudo firewall-cmd --reload` so the rule becomes active in runtime too. Use `BIND_HOST=0.0.0.0` so the service listens beyond localhost.",
+    "tier3": "Skeleton:\n  VM_IP=$(hostname -I | awk '{print $1}')\n  # /etc/lt-netapp/netapp.env -> BIND_HOST=___ and PORT=___\n  # /etc/hosts -> add line: <VM_IP> api.lt-lab.local\n  sudo firewall-cmd --permanent --add-port=___/tcp && sudo firewall-cmd --reload",
+    "tier4": "Reference steps:\n1) printf 'BIND_HOST=0.0.0.0\\nPORT=8082\\n' | sudo tee /etc/lt-netapp/netapp.env\n2) Write /etc/systemd/system/lt-netapp.service (EnvironmentFile=/etc/lt-netapp/netapp.env, ExecStart=/usr/bin/python3 /opt/lt-netapp/server.py, Restart=on-failure, WantedBy=multi-user.target) && sudo systemctl daemon-reload && sudo systemctl enable --now lt-netapp.service\n3) Add \"$(hostname -I | awk '{print $1}') api.lt-lab.local\" to /etc/hosts\n4) sudo firewall-cmd --permanent --add-port=8082/tcp && sudo firewall-cmd --reload"
+  },
+  "incident": {
+    "tier1": "Run Network Triage in order:\n  1) ip -4 -br addr\n  2) getent hosts api.lt-lab.local\n  3) sudo ss -tlnp | grep 8082\n  4) sudo firewall-cmd --list-all && sudo firewall-cmd --permanent --list-ports",
+    "tier2": "Check 3 separate layers: (1) `/etc/hosts` entry for `api.lt-lab.local` (does it match your real IP from `ip -4 -br addr`?), (2) `BIND_HOST` in `/etc/lt-netapp/netapp.env` (is `ss -tlnp` showing `127.0.0.1:8082` instead of `0.0.0.0:8082`?), and (3) `8082/tcp` in `firewalld` permanent + reloaded rules.",
+    "tier3": "Repair skeleton:\n  ip -4 -br addr\n  sudo vi /etc/hosts                     # point api.lt-lab.local to real VM IP\n  sudo vi /etc/lt-netapp/netapp.env      # set BIND_HOST=___\n  sudo systemctl restart lt-netapp.service\n  sudo firewall-cmd --permanent --add-port=___/tcp && sudo firewall-cmd --reload",
+    "tier4": "Reference fix:\n1) Replace api.lt-lab.local line in /etc/hosts with: $(hostname -I | awk '{print $1}') api.lt-lab.local\n2) Set BIND_HOST=0.0.0.0 in /etc/lt-netapp/netapp.env and run sudo systemctl enable --now lt-netapp.service && sudo systemctl restart lt-netapp.service\n3) sudo firewall-cmd --permanent --add-port=8082/tcp && sudo firewall-cmd --reload"
+  }
+}

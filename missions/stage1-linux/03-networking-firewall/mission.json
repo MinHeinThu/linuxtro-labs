@@ -1,0 +1,18 @@
+{
+  "id": "03-networking-firewall",
+  "stage": "stage1-linux",
+  "order": 3,
+  "titleEn": "Server Networking, Socket Binding & Firewalld",
+  "summaryEn": "Configure network socket binding, host name resolution, and persistent firewalld rules, then diagnose why a service works locally but fails over the network.",
+  "estimatedMinutes": 45,
+  "referenceLinks": [
+    {
+      "label": "Linuxtro Ch.9 — Network Configuration",
+      "path": "/#/chapter/ch09-networking"
+    },
+    {
+      "label": "Linuxtro Ch.10 — Network Applications & Services",
+      "path": "/#/chapter/ch10-network-apps"
+    }
+  ]
+}
