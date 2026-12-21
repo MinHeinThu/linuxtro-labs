@@ -1,0 +1,58 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Local lab runtime & progress state
+.lt-lab/
+*.log
+/tmp/
+*.tmp
+
+# VM images, disks, snapshots, ISOs (never commit)
+*.qcow2
+*.raw
+*.img
+*.vmdk
+*.vdi
+*.iso
+*.utm/
+
+# Secrets, keys, local env (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+id_rsa
+id_ed25519
+*.pub
+
+# Stage 2/3 — Ansible, Terraform, Cloud
+*.retry
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+kubeconfig
+*.kubeconfig
+
+# Stage 4 — Go builds & test artifacts
+*.exe
+*.test
+*.out
+coverage.*
+
+# Optional web viewer (later phase)
+web/node_modules/
+web/dist/
+web/.vite/

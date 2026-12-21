@@ -1,0 +1,94 @@
+/*
+ * Systems Monograph Design Tokens — synced with linuxtro (https://linuxtro.pages.dev)
+ * Supports Light (warm paper) and Dark (near-black charcoal) modes via
+ * shared localStorage key: "linuxtro-theme".
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Core Surfaces & Text */
+  --bg: #faf8f4;
+  --bg-2: #f1ede4;
+  --bg-3: #e5dfd3;
+  --fg: #191816;
+  --fg-2: #5b5750;
+  --accent: #0b57d0;
+  --accent-soft: rgba(11, 87, 208, 0.08);
+  --accent-fg: #ffffff;
+  --line: rgba(25, 24, 22, 0.14);
+  --grid-dot: rgba(25, 24, 22, 0.12);
+
+  /* Semantic Status Tokens */
+  --ok: #137333;
+  --ok-soft: rgba(19, 115, 51, 0.09);
+  --warn: #b06000;
+  --warn-soft: rgba(176, 96, 0, 0.09);
+  --danger: #c5221f;
+  --danger-soft: rgba(197, 34, 31, 0.09);
+  --beyond: #6b3fa0;
+  --beyond-soft: rgba(107, 63, 160, 0.09);
+
+  /* Typography */
+  --sans: "Noto Sans Myanmar", "SF Pro Display", "SF Pro Text", -apple-system,
+    BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
+  --serif: "Newsreader", "Noto Sans Myanmar", Georgia, serif;
+  --mono: "SF Mono", "Geist Mono", ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+
+  /* Layout & Radii */
+  --container-max: 960px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core Surfaces & Text */
+  --bg: #111214;
+  --bg-2: #1a1c1f;
+  --bg-3: #25282d;
+  --fg: #f2f2f3;
+  --fg-2: #9b9ea5;
+  --accent: #58a6ff;
+  --accent-soft: rgba(88, 166, 255, 0.12);
+  --accent-fg: #090d14;
+  --line: rgba(255, 255, 255, 0.14);
+  --grid-dot: rgba(255, 255, 255, 0.11);
+
+  /* Semantic Status Tokens (Dark) */
+  --ok: #3fb950;
+  --ok-soft: rgba(63, 185, 80, 0.14);
+  --warn: #d29922;
+  --warn-soft: rgba(210, 153, 22, 0.14);
+  --danger: #f85149;
+  --danger-soft: rgba(248, 81, 73, 0.14);
+  --beyond: #b392f0;
+  --beyond-soft: rgba(179, 146, 240, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111214;
+    --bg-2: #1a1c1f;
+    --bg-3: #25282d;
+    --fg: #f2f2f3;
+    --fg-2: #9b9ea5;
+    --accent: #58a6ff;
+    --accent-soft: rgba(88, 166, 255, 0.12);
+    --accent-fg: #090d14;
+    --line: rgba(255, 255, 255, 0.14);
+    --grid-dot: rgba(255, 255, 255, 0.11);
+    --ok: #3fb950;
+    --ok-soft: rgba(63, 185, 80, 0.14);
+    --warn: #d29922;
+    --warn-soft: rgba(210, 153, 22, 0.14);
+    --danger: #f85149;
+    --danger-soft: rgba(248, 81, 73, 0.14);
+    --beyond: #b392f0;
+    --beyond-soft: rgba(179, 146, 240, 0.14);
+  }
+}
