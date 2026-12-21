@@ -1,8 +1,8 @@
 # Current Status (Keep Under 30 Lines)
 
 - **Active Stage:** Stage 1 — On-Prem / Bare-Metal & Linux Systems (UTM Rocky Linux 9/10)
-- **Current Fraction:** Fraction 6 done → **Next: Fraction 7 (Stage 1 · Mission `04-web-tls-selinux`)**
-- **Last Completed:** Fraction 6 (`missions/stage1-linux/03-networking-firewall`)
+- **Current Fraction:** Fraction 7 done → **Next: Fraction 8 (Stage 1 · Mission `05-boot-recovery-backup`)**
+- **Last Completed:** Fraction 7 (`missions/stage1-linux/04-web-tls-selinux`)
 
 ## Fraction Queue (Do ONE Per Fresh Session)
 - [x] **Fraction 1:** Repo foundation + Systems Monograph design lock + token-saving structure
@@ -11,7 +11,7 @@
 - [x] **Fraction 4:** Stage 1 · Mission `01-systemd-service-ops` (ready for UTM VM verification)
 - [x] **Fraction 5:** Stage 1 · Mission `02-storage-lvm-survival`
 - [x] **Fraction 6:** Stage 1 · Mission `03-networking-firewall`
-- [ ] **Fraction 7:** Stage 1 · Mission `04-web-tls-selinux`
+- [x] **Fraction 7:** Stage 1 · Mission `04-web-tls-selinux`
 - [ ] **Fraction 8:** Stage 1 · Mission `05-boot-recovery-backup`
 - [ ] **Fraction 9:** Stage 1 · Mission `06-perf-crash-triage`
 - [ ] **Fraction 10:** Lightweight `web/` viewer (`design/tokens.css` + `design/UI_DESIGN.md`)

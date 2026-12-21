@@ -1,0 +1,14 @@
+{
+  "build": {
+    "tier1": "Check in order: (1) `sudo nginx -t`, (2) `sudo journalctl -u nginx -n 20 --no-pager`, (3) `ls -laZ /srv/lt_web`, (4) `sudo semanage port -l | grep '^http_port_t'`.",
+    "tier2": "Port 8445 is blocked by SELinux until added to `http_port_t` via `semanage port -a -t http_port_t -p tcp 8445`. Files in `/srv/lt_web` also need `httpd_sys_content_t` via `semanage fcontext` + `restorecon -Rv /srv/lt_web`.",
+    "tier3": "Skeleton:\n  sudo openssl req -x509 -nodes -newkey rsa:2048 -keyout /etc/pki/lt-web/server.key -out /etc/pki/lt-web/server.crt -days 30 -subj '/CN=lt-web.local'\n  sudo chmod 0600 /etc/pki/lt-web/server.key\n  sudo semanage port -a -t ___ -p tcp ___\n  sudo semanage fcontext -a -t ___ '/srv/lt_web(/.*)?'\n  sudo restorecon -Rv /srv/lt_web",
+    "tier4": "Reference steps:\n1) sudo mkdir -p /etc/pki/lt-web && sudo openssl req -x509 -nodes -newkey rsa:2048 -keyout /etc/pki/lt-web/server.key -out /etc/pki/lt-web/server.crt -days 30 -subj '/CN=lt-web.local' && sudo chmod 0600 /etc/pki/lt-web/server.key\n2) Write /etc/nginx/conf.d/lt-web.conf listening on 127.0.0.1:8445 ssl with ssl_certificate /etc/pki/lt-web/server.crt, ssl_certificate_key /etc/pki/lt-web/server.key, root /srv/lt_web\n3) sudo semanage port -a -t http_port_t -p tcp 8445\n4) sudo semanage fcontext -a -t httpd_sys_content_t '/srv/lt_web(/.*)?' && sudo restorecon -Rv /srv/lt_web\n5) sudo nginx -t && sudo systemctl enable --now nginx"
+  },
+  "incident": {
+    "tier1": "Run Web/SELinux Triage in order:\n  1) getenforce\n  2) sudo nginx -t && sudo journalctl -u nginx -n 20 --no-pager\n  3) sudo semanage port -l | grep '^http_port_t'\n  4) ls -laZ /srv/lt_web/index.html /etc/pki/lt-web/server.key",
+    "tier2": "Check 3 separate issues: (1) SELinux port label for `8445/tcp` (`http_port_t`), (2) SELinux file context on `/srv/lt_web/index.html` (currently a wrong/tmp label — fix persistently with `semanage fcontext` + `restorecon`), and (3) permissions on `/etc/pki/lt-web/server.key` (`0600`).",
+    "tier3": "Repair skeleton:\n  sudo semanage port -a -t http_port_t -p tcp ___\n  sudo semanage fcontext -a -t httpd_sys_content_t '/srv/lt_web(/.*)?'\n  sudo restorecon -Rv /srv/lt_web\n  sudo chmod ___ /etc/pki/lt-web/server.key\n  sudo nginx -t && sudo systemctl enable --now nginx && sudo systemctl restart nginx",
+    "tier4": "Reference fix:\n1) sudo semanage port -a -t http_port_t -p tcp 8445\n2) sudo semanage fcontext -a -t httpd_sys_content_t '/srv/lt_web(/.*)?' && sudo restorecon -Rv /srv/lt_web\n3) sudo chmod 0600 /etc/pki/lt-web/server.key\n4) sudo nginx -t && sudo systemctl enable --now nginx && sudo systemctl restart nginx"
+  }
+}

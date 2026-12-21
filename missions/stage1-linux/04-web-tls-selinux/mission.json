@@ -1,0 +1,18 @@
+{
+  "id": "04-web-tls-selinux",
+  "stage": "stage1-linux",
+  "order": 4,
+  "titleEn": "Nginx HTTPS, TLS & Enforcing SELinux Recovery",
+  "summaryEn": "Serve HTTPS on a custom port with Nginx from a custom webroot while keeping SELinux Enforcing, then diagnose and fix SELinux port and file-context denials.",
+  "estimatedMinutes": 50,
+  "referenceLinks": [
+    {
+      "label": "Linuxtro Ch.10 — Network Applications & Services",
+      "path": "/#/chapter/ch10-network-apps"
+    },
+    {
+      "label": "Linuxtro Ch.7 — System Configuration & Logging",
+      "path": "/#/chapter/ch07-system-config"
+    }
+  ]
+}
