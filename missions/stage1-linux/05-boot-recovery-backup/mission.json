@@ -1,0 +1,18 @@
+{
+  "id": "05-boot-recovery-backup",
+  "stage": "stage1-linux",
+  "order": 5,
+  "titleEn": "Systemd Timers, Verified Backups & Mount Tab Recovery",
+  "summaryEn": "Build an automated systemd timer backup pipeline with checksums, validate fstab syntax safely with findmnt --verify, and recover wiped production data from backup.",
+  "estimatedMinutes": 45,
+  "referenceLinks": [
+    {
+      "label": "Linuxtro Ch.5 — Booting & Recovery",
+      "path": "/#/chapter/ch05-boot"
+    },
+    {
+      "label": "Linuxtro Ch.12 — File Transfer & Sync",
+      "path": "/#/chapter/ch12-file-transfer"
+    }
+  ]
+}
