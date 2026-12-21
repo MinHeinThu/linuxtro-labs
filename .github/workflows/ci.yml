@@ -1,0 +1,59 @@
+name: CI — Validate Scripts, Missions & Web Viewer
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Bash, JSON & Web Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout linuxtro-labs
+        uses: actions/checkout@v4
+
+      - name: Validate shell scripts & JSON files
+        run: |
+          set -euo pipefail
+          for f in vm/*.sh cli/lt-lab cli/lib/*.sh missions/*/scripts/*.sh missions/*/*/scripts/*.sh; do
+            [ -f "$f" ] || continue
+            bash -n "$f"
+          done
+          for f in missions/*/mission.json missions/*/hints.json missions/*/*/mission.json missions/*/*/hints.json; do
+            [ -f "$f" ] || continue
+            jq empty "$f"
+          done
+
+      - name: Run lt-lab CLI smoke test
+        run: |
+          set -euo pipefail
+          TMP_STATE="$(mktemp -d)"
+          trap 'rm -rf "$TMP_STATE" /var/tmp/lt_smoke_test' EXIT
+          export LT_LAB_HOME="$PWD"
+          export LT_LAB_STATE_DIR="$TMP_STATE"
+          export LT_LAB_ALLOW_NONROOT=1
+          cli/lt-lab list --all
+          cli/lt-lab start _smoke-test >/dev/null
+          ! cli/lt-lab check _smoke-test >/dev/null
+          printf 'OK\n' > /var/tmp/lt_smoke_test/workspace/ready.txt
+          cli/lt-lab check _smoke-test
+          cli/lt-lab clean _smoke-test >/dev/null
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build web viewer & verify zero script spoilers
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          ! grep -rq 'setup-incident\|break-built\|check-incident' dist/
