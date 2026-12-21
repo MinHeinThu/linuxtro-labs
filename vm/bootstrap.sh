@@ -71,6 +71,8 @@ install_packages() {
     jq
     rsync
     tar
+    gzip
+    openssl
     python3
     lvm2
     xfsprogs

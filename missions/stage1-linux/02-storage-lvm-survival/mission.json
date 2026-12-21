@@ -1,0 +1,14 @@
+{
+  "id": "02-storage-lvm-survival",
+  "stage": "stage1-linux",
+  "order": 2,
+  "titleEn": "Production Storage, LVM & Data-Safe Expansion",
+  "summaryEn": "Build an LVM + XFS volume mounted persistently with systemd, then recover a broken mount and expand live storage without losing existing data.",
+  "estimatedMinutes": 50,
+  "referenceLinks": [
+    {
+      "label": "Linuxtro Ch.4 — Disks & Filesystems",
+      "path": "/#/chapter/ch04-disks-and-filesystems"
+    }
+  ]
+}

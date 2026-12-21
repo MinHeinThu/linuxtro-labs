@@ -1,0 +1,14 @@
+{
+  "build": {
+    "tier1": "Inspect attached mission disks with `losetup -a` and `lsblk -f`. Then check LVM state with `sudo pvs`, `sudo vgs`, `sudo lvs`, and mount status with `systemctl status srv-lt_appdata.mount --no-pager`.",
+    "tier2": "In systemd, a mount unit for `/srv/lt_appdata` MUST be named `srv-lt_appdata.mount` (path slashes become `-`). Use `mkfs.xfs` (requires >= 300M on Rocky Linux 10) and run `sudo systemctl daemon-reload` after editing the unit.",
+    "tier3": "Skeleton:\n  sudo pvcreate /dev/loop___ /dev/loop___\n  sudo vgcreate vg_lt_app /dev/loop___ /dev/loop___\n  sudo lvcreate -L ___M -n lv_lt_data vg_lt_app\n  sudo mkfs.xfs /dev/vg_lt_app/lv_lt_data\n  # /etc/systemd/system/srv-lt_appdata.mount:\n  [Unit]\n  Description=Linuxtro App Data Mount\n  [Mount]\n  What=/dev/vg_lt_app/lv_lt_data\n  Where=/srv/lt_appdata\n  Type=xfs\n  [Install]\n  WantedBy=multi-user.target",
+    "tier4": "Reference steps:\n1) Find loop devs: losetup -j /var/tmp/lt_m02_storage/disk1.img && losetup -j /var/tmp/lt_m02_storage/disk2.img\n2) sudo pvcreate /dev/loopX /dev/loopY && sudo vgcreate vg_lt_app /dev/loopX /dev/loopY && sudo lvcreate -L 320M -n lv_lt_data vg_lt_app && sudo mkfs.xfs /dev/vg_lt_app/lv_lt_data\n3) sudo mkdir -p /srv/lt_appdata && write /etc/systemd/system/srv-lt_appdata.mount with What=/dev/vg_lt_app/lv_lt_data, Where=/srv/lt_appdata, Type=xfs, WantedBy=multi-user.target\n4) sudo systemctl daemon-reload && sudo systemctl enable --now srv-lt_appdata.mount\n5) printf 'ORDER_SEED_V1\\n' | sudo tee /srv/lt_appdata/orders.db"
+  },
+  "incident": {
+    "tier1": "Run Storage Triage in order:\n  1) systemctl status srv-lt_appdata.mount --no-pager\n  2) sudo journalctl -u srv-lt_appdata.mount -n 20 --no-pager\n  3) systemctl cat srv-lt_appdata.mount --no-pager\n  4) sudo blkid /dev/vg_lt_app/lv_lt_data && sudo vgs && sudo lvs",
+    "tier2": "Two separate jobs here: (1) Fix the bad `What=` and invalid `Options=` inside `/etc/systemd/system/srv-lt_appdata.mount`, reload systemd, and enable+start the mount. (2) Grow the LV using free space in `vg_lt_app` (`lvextend -r -L 520M ...` or `lvextend` + `xfs_growfs /srv/lt_appdata`). Remember `xfs_growfs` takes the MOUNTPOINT, never re-run `mkfs.xfs`!",
+    "tier3": "Repair skeleton:\n  sudo blkid /dev/vg_lt_app/lv_lt_data\n  sudo vi /etc/systemd/system/srv-lt_appdata.mount   # fix What= and Options=defaults\n  sudo systemctl daemon-reload && sudo systemctl enable --now srv-lt_appdata.mount\n  sudo lvextend -r -L ___M /dev/vg_lt_app/lv_lt_data\n  df -hT /srv/lt_appdata",
+    "tier4": "Reference fix:\n1) Edit /etc/systemd/system/srv-lt_appdata.mount: set What=/dev/vg_lt_app/lv_lt_data (or real UUID from blkid), Options=defaults\n2) sudo systemctl daemon-reload && sudo systemctl enable --now srv-lt_appdata.mount\n3) sudo lvextend -r -L 520M /dev/vg_lt_app/lv_lt_data\n4) Verify with df -BM /srv/lt_appdata and cat /srv/lt_appdata/orders.db"
+  }
+}
