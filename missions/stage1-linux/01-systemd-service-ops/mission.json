@@ -3,8 +3,7 @@
   "stage": "stage1-linux",
   "order": 1,
   "titleEn": "Systemd Service Operations & Crash Triage",
-  "titleMy": "Systemd Service တည်ဆောက်ခြင်းနှင့် Crash Triage စစ်ဆေးပြုပြင်ခြင်း",
-  "summaryMy": "Non-root system user ဖြင့် real HTTP service တစ်ခုကို systemd unit ရေးတင်ပြီး၊ logs (`journalctl`) နှင့် port (`ss`) ဖြင့် ချို့ယွင်းချက်များကို ကိုယ်တိုင် ရှာဖွေပြုပြင်ခြင်း။",
+  "summaryEn": "Deploy a real HTTP service under a dedicated non-root systemd unit, then diagnose and repair real service failures with journalctl and ss.",
   "estimatedMinutes": 45,
   "referenceLinks": [
     {

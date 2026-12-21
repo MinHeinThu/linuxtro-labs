@@ -16,10 +16,10 @@ Work on **ONE mission directory only** per fresh conversation (e.g., `missions/s
 - Read files inside the **single target mission directory** (if updating).
 - **Do NOT** read other completed missions, `design/`, `web/`, or unrelated repo files.
 
-## 2. Required Mission Files
-Inside `missions/<stage>/<mission-id>/`:
-1. `mission.json` — id, titleEn, titleMy, stage, summaryMy, referenceLinks (to `linuxtro`), estimatedMinutes.
-2. `01-discover.md` — concise Burmese mental model (10–15 min max) + 3–4 tiny atomic inspection commands with "what to read in the output". Never a 2,500-word essay.
+## 2. Required Mission Files (Plain Beginner-Friendly English Only)
+Inside `missions/<stage>/<mission-id>/` (English only — Myanmar script breaks in Linux terminals):
+1. `mission.json` — id, titleEn, stage, summaryEn, referenceLinks (to `linuxtro`), estimatedMinutes.
+2. `01-discover.md` — concise English mental model (10–15 min max) + 3–4 tiny atomic inspection commands with "what to read in the output". Never a 2,500-word essay.
 3. `02-blueprint.md` — real build requirements spec + Tool Palette (no copy-paste solution chain).
 4. `03-incident.md` — **Symptom-Only** on-call ticket (symptom, environment scope, acceptance criteria). Zero root-cause or file-line spoilers.
 5. `hints.json` — **4-Tier Unstuck Ladder** for `build` and `incident` (`tier1` where to look, `tier2` tool & gotcha, `tier3` fill-in-the-blank command skeleton, `tier4` reference step).

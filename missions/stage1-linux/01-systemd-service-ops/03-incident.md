@@ -1,18 +1,18 @@
 # Stage 4 · On-Call Incident Ticket — `lt-pulse` Service Outage
 
-> **Severity:** P1 · Internal Health API Unreachable
-> **Host:** This Rocky Linux VM | **Scope:** `lt-pulse.service`, `/etc/lt-pulse/`, `/opt/lt-pulse/`
+> Severity: P1 · Internal Health API Unreachable
+> Host: This Rocky Linux VM | Scope: `lt-pulse.service`, `/etc/lt-pulse/`, `/opt/lt-pulse/`
 
 ## Symptom
-Maintenance ပြုပြင်မှုတစ်ခု ပြီးနောက် `lt-pulse.service` သည် ပုံမှန်အလုပ်မလုပ်တော့ဘဲ monitoring probe ဖြစ်သော `http://127.0.0.1:8081/health` သို့ ချိတ်ဆက်၍ မရတော့ပါ။
+After a recent maintenance change, `lt-pulse.service` is failing and monitoring checks against `http://127.0.0.1:8081/health` are failing to connect.
 
-## Acceptance Criteria (Ticket ပိတ်နိုင်ရန် လိုအပ်ချက်များ)
-1. `lt-pulse.service` သည် `active (running)` ဖြစ်ပြီး reboot ပြီးနောက် ပြန်တက်နိုင်ရန် `enabled` ဖြစ်နေရမည်။
-2. Service process သည် **non-root user (`ltpulse`)** ဖြင့်သာ run နေရမည် (`root` ဖြင့် run နေပါက security audit ကျမည်)။
-3. Crash ဖြစ်ပါက အလိုအလျောက် ပြန်တက်နိုင်ရန် restart policy (`Restart=on-failure` သို့ `always`) မှန်ကန်ရမည်။
-4. `http://127.0.0.1:8081/health` သည် HTTP `200` နှင့် `"status": "ok"`, `"env": "production"` ပြန်ပေးရမည်။
-5. Application နှင့် config ဖိုင်များတွင် အန္တရာယ်ရှိသော world-writable permissions မရှိစေရ။
+## Acceptance Criteria (Required to Close Ticket)
+1. `lt-pulse.service` is `active (running)` and `enabled` for reboot persistence.
+2. The running process executes as dedicated non-root user `ltpulse` (running as `root` fails security audit).
+3. Automatic crash recovery is enabled (`Restart=on-failure` or `always`).
+4. `http://127.0.0.1:8081/health` returns HTTP `200` with `"status": "ok"` and `"env": "production"`.
+5. No world-writable permissions exist on the application script or environment config file.
 
 ## Rules
-- **Root cause ကို ကိုယ်တိုင် logs (`journalctl`), status (`systemctl`), permissions (`ls -la`), နှင့် sockets (`ss -tlnp`) တို့ဖြင့် စစ်ရှာပါ။**
-- ပြီးလျှင် `sudo lt-lab check 01-systemd-service-ops` ဖြင့် အတည်ပြုပါ။
+- Investigate the real system using `systemctl`, `journalctl`, `ls -la`, and `ss -tlnp`.
+- When repaired, run: `sudo lt-lab check 01-systemd-service-ops`

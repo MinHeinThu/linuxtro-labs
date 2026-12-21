@@ -45,6 +45,7 @@
 7. **Real VM verification mandatory.** Every mission script must pass `shellcheck` and be verified on a real Rocky Linux 9/10 VM:
    `setup -> check (FAIL) -> manual fix -> check (PASS) -> clean (zero leftovers)`.
 8. **80/20 focus rule.** Prioritize hands-on VM engineering over UI/framework work. Do not build `web/` until Stage 1 Missions 01–02 are proven on the UTM VM.
+9. **English-only in terminal/CLI mission files.** All `mission.json`, `01-discover.md`, `02-blueprint.md`, `03-incident.md`, `hints.json`, `postmortem.md`, and script outputs must be written in clear, plain beginner-friendly **English** (Myanmar Unicode shaping renders broken in Linux/SSH terminals).
 
 ## 3. VM Safety Rules (Hard)
 

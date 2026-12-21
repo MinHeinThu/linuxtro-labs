@@ -2,7 +2,6 @@
   "id": "_smoke-test",
   "stage": "internal",
   "titleEn": "CLI Smoke Test (Safe /var/tmp Verification)",
-  "titleMy": "lt-lab CLI စမ်းသပ်မှု",
-  "summaryMy": "lt-lab start/break/check/hint/clean အလုပ်လုပ်ကြောင်း /var/tmp ထဲတွင် အန္တရာယ်ကင်းစွာ စစ်ဆေးခြင်း။",
+  "summaryEn": "Verify lt-lab start, break, check, hint, and clean safely inside /var/tmp.",
   "estimatedMinutes": 2
 }

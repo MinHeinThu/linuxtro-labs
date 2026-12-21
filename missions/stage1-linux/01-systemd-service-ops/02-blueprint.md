@@ -1,30 +1,31 @@
 # Stage 2 · Build From Blueprint — `lt-pulse.service`
 
 ## Scenario
-`/opt/lt-pulse/server.py` တွင် internal health API application code ကို ထည့်ပေးထားပြီးဖြစ်သည်။ ၎င်းသည် `PORT` နှင့် `APP_ENV` environment variables များကို ဖတ်၍ `127.0.0.1:<PORT>/health` တွင် JSON response ပြန်ပေးသည်။
+An internal health API script has been staged at `/opt/lt-pulse/server.py`.
+It reads `PORT` and `APP_ENV` from environment variables and serves `GET /health` on `127.0.0.1:<PORT>` returning JSON.
 
-သင့်တာဝန်မှာ ဤ app ကို **production-grade `systemd` service** တစ်ခုအဖြစ် အစမှအဆုံး ကိုယ်တိုင် တည်ဆောက်ရန် ဖြစ်သည်။
+Your job is to deploy it from scratch as a **production-grade `systemd` service**.
 
-## Acceptance Criteria (Requirements Spec)
+## Acceptance Criteria (Build Spec)
 
 1. **Dedicated System User:**
-   - `ltpulse` အမည်ရှိ non-root system user ဖန်တီးပါ (login shell သည် `/sbin/nologin` ဖြစ်ရမည်)။
-2. **Environment Configuration:**
-   - `/etc/lt-pulse/pulse.env` ဖိုင်တွင် `PORT=8081` နှင့် `APP_ENV=production` သတ်မှတ်ပါ။
-   - World-writable (`o+w`) မဖြစ်စေရ။
-3. **Systemd Service Unit (`/etc/systemd/system/lt-pulse.service`):**
+   - Create a non-root system user named `ltpulse` with a non-login shell (`/sbin/nologin`).
+2. **Environment File:**
+   - Create `/etc/lt-pulse/pulse.env` containing `PORT=8081` and `APP_ENV=production`.
+   - Ensure neither the app script nor the env file is world-writable (`o-w`).
+3. **Systemd Unit (`/etc/systemd/system/lt-pulse.service`):**
    - `After=network.target`
-   - `User=ltpulse` (root မသုံးရ)
+   - `User=ltpulse` (must NOT run as `root`)
    - `EnvironmentFile=/etc/lt-pulse/pulse.env`
    - `ExecStart=/usr/bin/python3 /opt/lt-pulse/server.py`
-   - `Restart=on-failure` (crash ဖြစ်လျှင် အလိုအလျောက် ပြန်တက်ရန်)
-   - `WantedBy=multi-user.target` ဖြင့် **enabled** လုပ်ထားပါ။
+   - `Restart=on-failure` (auto-recover on crash)
+   - `WantedBy=multi-user.target` and **enabled** so it starts on boot.
 4. **Live Health Verification:**
-   - `lt-pulse.service` သည် `active (running)` ဖြစ်ပြီး `ltpulse` user ဖြင့် run နေရမည်။
-   - `curl -sS http://127.0.0.1:8081/health` သည် HTTP `200` နှင့် `"env": "production"` ပြန်ရမည်။
+   - `lt-pulse.service` is `active (running)` and owned by user `ltpulse`.
+   - `curl -sS http://127.0.0.1:8081/health` returns HTTP `200` with `"status": "ok"` and `"env": "production"`.
 
-## Tool Palette (Copy-Paste မပေးပါ — လိုအပ်သည့် tools များ)
-- User/Perm: `useradd`, `id`, `chmod`, `chown`
-- Edit: `vi` / `nano`
-- Service: `systemctl daemon-reload`, `systemctl enable --now`, `systemctl status`, `journalctl -u lt-pulse`
+## Tool Palette (No Copy-Paste Solution — Use `man <tool>` If Needed)
+- Users & Permissions: `useradd`, `id`, `chmod`, `chown`
+- Editor: `vi` or `nano`
+- Systemd & Logs: `systemctl daemon-reload`, `systemctl enable --now`, `systemctl status`, `journalctl -u lt-pulse`
 - Verify: `ps -o user,pid,cmd -p <PID>`, `ss -tlnp`, `curl -i http://127.0.0.1:8081/health`
