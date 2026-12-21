@@ -1,0 +1,14 @@
+{
+  "id": "06-perf-crash-triage",
+  "stage": "stage1-linux",
+  "order": 6,
+  "titleEn": "Performance Limits (cgroups v2), OOM & Strace Crash Triage",
+  "summaryEn": "Confine a service with systemd cgroups v2 CPU/memory/task limits, then diagnose a real cgroup OOM-kill and missing-file crash using journalctl, systemd-cgtop, and strace.",
+  "estimatedMinutes": 45,
+  "referenceLinks": [
+    {
+      "label": "Linuxtro Ch.8 — Processes, Memory & cgroups v2",
+      "path": "/#/chapter/ch08-processes-and-resources"
+    }
+  ]
+}

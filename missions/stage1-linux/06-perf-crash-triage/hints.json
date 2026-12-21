@@ -1,0 +1,14 @@
+{
+  "build": {
+    "tier1": "Check in order: (1) `systemctl status lt-worker --no-pager`, (2) `systemctl show lt-worker -p MemoryMax -p CPUQuotaPerSecUSec -p TasksMax`, (3) `ls -la /etc/lt-worker/ /var/tmp/lt_worker/`, (4) `curl -i http://127.0.0.1:8086/metrics`.",
+    "tier2": "Place `MemoryMax=128M`, `CPUQuota=40%`, and `TasksMax=64` inside the `[Service]` section of `/etc/systemd/system/lt-worker.service`, then run `sudo systemctl daemon-reload && sudo systemctl enable --now lt-worker`.",
+    "tier3": "Unit skeleton (`/etc/systemd/system/lt-worker.service`):\n[Unit]\nDescription=Linuxtro Cgroup Worker\nAfter=network.target\n\n[Service]\nType=simple\nExecStart=/usr/bin/python3 /opt/lt-worker/worker.py\nMemoryMax=___M\nCPUQuota=___%\nTasksMax=___\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target",
+    "tier4": "Reference steps:\n1) sudo mkdir -p /etc/lt-worker /var/tmp/lt_worker && printf 'WORKER_MODE=steady\\n' | sudo tee /etc/lt-worker/worker.conf\n2) Write /etc/systemd/system/lt-worker.service with ExecStart=/usr/bin/python3 /opt/lt-worker/worker.py, MemoryMax=128M, CPUQuota=40%, TasksMax=64, Restart=on-failure, WantedBy=multi-user.target\n3) sudo systemctl daemon-reload && sudo systemctl enable --now lt-worker.service"
+  },
+  "incident": {
+    "tier1": "Run Crash & Resource Triage:\n  1) systemctl status lt-worker --no-pager\n  2) sudo journalctl -u lt-worker -n 30 --no-pager\n  3) systemctl cat lt-worker --no-pager\n  4) strace -e trace=openat /usr/bin/python3 /opt/lt-worker/worker.py 2>&1 | tail -n 15",
+    "tier2": "There are 3 distinct issues: (1) `MemoryMax=8M` is too small for Python 3 and triggers a real cgroup `oom-kill` (raise to `128M`, between 64M and 256M), (2) `CPUQuota` and `TasksMax` must be capped (`CPUQuota=40%`, `TasksMax=64`), and (3) `strace` / logs reveal missing `/etc/lt-worker/worker.conf` (`WORKER_MODE=steady`) and `/var/tmp/lt_worker/` directory.",
+    "tier3": "Repair skeleton:\n  sudo mkdir -p /etc/lt-worker /var/tmp/lt_worker\n  printf 'WORKER_MODE=___\\n' | sudo tee /etc/lt-worker/worker.conf\n  sudo vi /etc/systemd/system/lt-worker.service   # MemoryMax=128M, CPUQuota=40%, TasksMax=64\n  sudo systemctl daemon-reload && sudo systemctl enable --now lt-worker && sudo systemctl restart lt-worker",
+    "tier4": "Reference fix:\n1) sudo mkdir -p /etc/lt-worker /var/tmp/lt_worker && printf 'WORKER_MODE=steady\\n' | sudo tee /etc/lt-worker/worker.conf\n2) In /etc/systemd/system/lt-worker.service set MemoryMax=128M, CPUQuota=40%, TasksMax=64, Restart=on-failure\n3) sudo systemctl daemon-reload && sudo systemctl enable --now lt-worker && sudo systemctl restart lt-worker"
+  }
+}
