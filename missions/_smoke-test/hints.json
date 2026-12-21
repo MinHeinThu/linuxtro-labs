@@ -1,0 +1,14 @@
+{
+  "build": {
+    "tier1": "Check what files exist inside /var/tmp/lt_smoke_test/workspace.",
+    "tier2": "Create a file named ready.txt with plain text content OK.",
+    "tier3": "printf '___\\n' > /var/tmp/lt_smoke_test/workspace/___",
+    "tier4": "printf 'OK\\n' > /var/tmp/lt_smoke_test/workspace/ready.txt"
+  },
+  "incident": {
+    "tier1": "Inspect the current content of /var/tmp/lt_smoke_test/workspace/ready.txt.",
+    "tier2": "Overwrite the file so BROKEN is replaced with OK.",
+    "tier3": "printf '___\\n' > /var/tmp/lt_smoke_test/workspace/ready.txt",
+    "tier4": "printf 'OK\\n' > /var/tmp/lt_smoke_test/workspace/ready.txt"
+  }
+}

@@ -38,7 +38,7 @@
 6. **Progressive scaffolding for beginners (4-Stage Loop).** Every mission follows:
    - `01-discover.md` — concise mental model + 3–4 tiny atomic inspection commands ("what to read in the output").
    - `02-blueprint.md` — build from spec + tool palette (no copy-paste solution).
-   - `hints.yaml` — **4-Tier Unstuck Ladder**: Tier 1 (where to look) → Tier 2 (which tool/gotcha) → Tier 3 (fill-in-the-blank command skeleton) → Tier 4 (full step reference, marks step assisted).
+   - `hints.json` — **4-Tier Unstuck Ladder**: Tier 1 (where to look) → Tier 2 (which tool/gotcha) → Tier 3 (fill-in-the-blank command skeleton) → Tier 4 (full step reference, marks step assisted).
    - `break-built.sh` — Stage 3: secretly break what the learner just built.
    - `03-incident.md` + `setup-incident.sh` — Stage 4: cold unfamiliar broken VM.
    - `postmortem.md` — root cause + production prevention (unlocked after pass).

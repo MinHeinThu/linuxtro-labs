@@ -18,11 +18,11 @@ Work on **ONE mission directory only** per fresh conversation (e.g., `missions/s
 
 ## 2. Required Mission Files
 Inside `missions/<stage>/<mission-id>/`:
-1. `mission.yaml` — id, titleEn, titleMy, stage, summaryMy, referenceLinks (to `linuxtro`), estimatedMinutes.
+1. `mission.json` — id, titleEn, titleMy, stage, summaryMy, referenceLinks (to `linuxtro`), estimatedMinutes.
 2. `01-discover.md` — concise Burmese mental model (10–15 min max) + 3–4 tiny atomic inspection commands with "what to read in the output". Never a 2,500-word essay.
 3. `02-blueprint.md` — real build requirements spec + Tool Palette (no copy-paste solution chain).
 4. `03-incident.md` — **Symptom-Only** on-call ticket (symptom, environment scope, acceptance criteria). Zero root-cause or file-line spoilers.
-5. `hints.yaml` — **4-Tier Unstuck Ladder** per major task (`tier1` where to look, `tier2` tool & gotcha, `tier3` fill-in-the-blank command skeleton, `tier4` reference step).
+5. `hints.json` — **4-Tier Unstuck Ladder** for `build` and `incident` (`tier1` where to look, `tier2` tool & gotcha, `tier3` fill-in-the-blank command skeleton, `tier4` reference step).
 6. `postmortem.md` — root cause analysis, under-the-hood mechanism, and production prevention (shown only after pass).
 7. `scripts/` — `setup-build.sh`, `check-build.sh`, `break-built.sh`, `setup-incident.sh`, `check-incident.sh`, `clean.sh`.
    - Every `check-*.sh` must source `cli/lib/grading.sh` and print per-criterion `[PASS]` / `[FAIL]` with non-spoiler clues (plus checksum / negative security checks where applicable).

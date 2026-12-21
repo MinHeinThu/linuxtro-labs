@@ -1,0 +1,451 @@
+#!/usr/bin/env bash
+# cli/lt-lab — Real-VM Infrastructure Engineering Lab Runner for linuxtro-labs.
+# Anti-spoiler design: runs setup/break/check/clean from root-only /opt/lt-lab.
+
+set -euo pipefail
+
+LT_LAB_HOME="${LT_LAB_HOME:-/opt/lt-lab}"
+LT_LAB_STATE_DIR="${LT_LAB_STATE_DIR:-/var/lib/lt-lab}"
+LT_LAB_STATE_FILE="${LT_LAB_STATE_DIR}/state.json"
+LT_LAB_ALLOW_NONROOT="${LT_LAB_ALLOW_NONROOT:-0}"
+
+export LT_LAB_HOME LT_LAB_STATE_DIR
+
+if [[ -t 1 ]]; then
+  C_BOLD=$'\033[1m'
+  C_GREEN=$'\033[0;32m'
+  C_YELLOW=$'\033[0;33m'
+  C_RED=$'\033[0;31m'
+  C_BLUE=$'\033[0;34m'
+  C_DIM=$'\033[0;90m'
+  C_RESET=$'\033[0m'
+else
+  C_BOLD="" C_GREEN="" C_YELLOW="" C_RED="" C_BLUE="" C_DIM="" C_RESET=""
+fi
+
+usage() {
+  cat <<'EOF'
+lt-lab — Real-VM Infrastructure Engineering Lab Runner
+
+Usage:
+  sudo lt-lab list [--all]                       List available missions and status
+  sudo lt-lab info <id> [discover|build|incident]Show mission brief (zero spoilers)
+  sudo lt-lab start <id> [--incident]            Start Stage 2 Build (or Stage 4 Cold Incident)
+  sudo lt-lab break <id>                         Stage 3: Inject faults into what you built
+  sudo lt-lab hint <id> --tier <1|2|3|4>         Progressive 4-Tier Unstuck Ladder
+  sudo lt-lab check <id> [--build|--incident]    Run per-criterion end-state verification
+  sudo lt-lab postmortem <id> [--force]          Read root cause & prevention (unlocked after pass)
+  sudo lt-lab clean <id>                         Clean up all mission state & temp artifacts
+  sudo lt-lab status                             Show progress summary across missions
+EOF
+}
+
+die() {
+  printf '%sERROR:%s %s\n' "${C_RED}" "${C_RESET}" "$*" >&2
+  exit 1
+}
+
+require_root() {
+  if [[ "${LT_LAB_ALLOW_NONROOT}" == "1" ]]; then
+    return 0
+  fi
+  if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+    die "Please run with sudo (e.g. sudo lt-lab $*)."
+  fi
+}
+
+require_cmd() {
+  command -v "$1" >/dev/null 2>&1 || die "Required tool not found: $1"
+}
+
+ensure_state_file() {
+  mkdir -p "${LT_LAB_STATE_DIR}"
+  if [[ ! -f "${LT_LAB_STATE_FILE}" ]]; then
+    printf '{}\n' > "${LT_LAB_STATE_FILE}"
+  fi
+}
+
+# Resolve a mission id (e.g. 01-systemd-service-ops or _smoke-test) to its directory.
+resolve_mission_dir() {
+  local id="$1"
+  local found=""
+  if [[ -d "${LT_LAB_HOME}/missions/${id}" && -f "${LT_LAB_HOME}/missions/${id}/mission.json" ]]; then
+    printf '%s\n' "${LT_LAB_HOME}/missions/${id}"
+    return 0
+  fi
+  found="$(find "${LT_LAB_HOME}/missions" -mindepth 1 -maxdepth 3 -type d -name "${id}" 2>/dev/null | head -n 1 || true)"
+  if [[ -n "${found}" && -f "${found}/mission.json" ]]; then
+    printf '%s\n' "${found}"
+    return 0
+  fi
+  die "Mission not found: '${id}'. Run 'sudo lt-lab list' to see available missions."
+}
+
+state_get() {
+  local id="$1"
+  local key="$2"
+  local default_val="${3:-}"
+  ensure_state_file
+  local val
+  val="$(jq -r --arg id "$id" --arg key "$key" '.[$id][$key] // empty' "${LT_LAB_STATE_FILE}")"
+  if [[ -z "${val}" ]]; then
+    printf '%s' "${default_val}"
+  else
+    printf '%s' "${val}"
+  fi
+}
+
+state_update() {
+  local id="$1"
+  local jq_expr="$2"
+  shift 2
+  ensure_state_file
+  local tmp="${LT_LAB_STATE_FILE}.tmp.$$"
+  local now
+  now="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+  jq --arg id "$id" --arg now "$now" "$@" \
+    ".[\$id] = ((.[\$id] // {}) | ${jq_expr} | .updatedAt = \$now)" \
+    "${LT_LAB_STATE_FILE}" > "${tmp}"
+  mv "${tmp}" "${LT_LAB_STATE_FILE}"
+}
+
+make_proof_code() {
+  local id="$1"
+  local mode="$2" # COLD or ASST
+  local short_hash
+  if command -v sha256sum >/dev/null 2>&1; then
+    short_hash="$(printf '%s:%s:lt1' "${id}" "${mode}" | sha256sum | cut -c1-6 | tr '[:lower:]' '[:upper:]')"
+  else
+    short_hash="$(printf '%s:%s:lt1' "${id}" "${mode}" | shasum -a 256 | cut -c1-6 | tr '[:lower:]' '[:upper:]')"
+  fi
+  local clean_id
+  clean_id="$(printf '%s' "${id}" | tr '[:lower:]_' '[:upper:]-')"
+  printf 'LT1-%s-%s-%s' "${clean_id}" "${mode}" "${short_hash}"
+}
+
+mission_status_label() {
+  local id="$1"
+  local inc_pass build_pass assisted active
+  inc_pass="$(state_get "$id" "incidentPassed" "false")"
+  build_pass="$(state_get "$id" "buildPassed" "false")"
+  assisted="$(state_get "$id" "assisted" "false")"
+  active="$(state_get "$id" "activePhase" "")"
+
+  if [[ "${inc_pass}" == "true" ]]; then
+    if [[ "${assisted}" == "true" ]]; then
+      printf '%sAssisted%s' "${C_YELLOW}" "${C_RESET}"
+    else
+      printf '%sSolved Cold%s' "${C_GREEN}" "${C_RESET}"
+    fi
+  elif [[ -n "${active}" || "${build_pass}" == "true" ]]; then
+    printf '%sIn Progress (%s)%s' "${C_BLUE}" "${active:-build-ok}" "${C_RESET}"
+  else
+    printf '%sNot Started%s' "${C_DIM}" "${C_RESET}"
+  fi
+}
+
+cmd_list() {
+  local show_all="false"
+  [[ "${1:-}" == "--all" ]] && show_all="true"
+
+  [[ -d "${LT_LAB_HOME}/missions" ]] || die "No missions directory at ${LT_LAB_HOME}/missions"
+
+  printf '%s%-26s %-14s %-18s %s%s\n' "${C_BOLD}" "MISSION ID" "STAGE" "STATUS" "TITLE" "${C_RESET}"
+  printf '%s\n' "--------------------------------------------------------------------------------"
+
+  local count=0
+  local mfile
+  while IFS= read -r mfile; do
+    [[ -n "${mfile}" ]] || continue
+    local mdir base id stage title
+    mdir="$(dirname "${mfile}")"
+    base="$(basename "${mdir}")"
+    if [[ "${base}" == _* && "${show_all}" == "false" ]]; then
+      continue
+    fi
+    id="$(jq -r '.id' "${mfile}")"
+    stage="$(jq -r '.stage' "${mfile}")"
+    title="$(jq -r '.titleEn' "${mfile}")"
+    printf '%-26s %-14s %-27b %s\n' "${id}" "${stage}" "$(mission_status_label "${id}")" "${title}"
+    count=$((count + 1))
+  done < <(find "${LT_LAB_HOME}/missions" -mindepth 2 -maxdepth 3 -type f -name 'mission.json' | sort)
+
+  if [[ "${count}" -eq 0 ]]; then
+    printf '%sNo missions installed yet. Use --all to view _smoke-test.%s\n' "${C_DIM}" "${C_RESET}"
+  fi
+}
+
+cmd_info() {
+  local id="${1:-}"
+  local doc="${2:-auto}"
+  [[ -n "${id}" ]] || die "Usage: lt-lab info <mission-id> [discover|build|incident]"
+
+  local mdir
+  mdir="$(resolve_mission_dir "${id}")"
+
+  if [[ "${doc}" == "auto" ]]; then
+    local phase
+    phase="$(state_get "${id}" "activePhase" "build")"
+    if [[ "${phase}" == "incident" ]]; then
+      doc="incident"
+    else
+      doc="build"
+    fi
+  fi
+
+  local file=""
+  case "${doc}" in
+    discover) file="${mdir}/01-discover.md" ;;
+    build|blueprint) file="${mdir}/02-blueprint.md" ;;
+    incident) file="${mdir}/03-incident.md" ;;
+    *) die "Unknown info view '${doc}'. Choose: discover, build, incident." ;;
+  esac
+
+  [[ -f "${file}" ]] || die "Document not found: ${file}"
+  cat "${file}"
+}
+
+cmd_start() {
+  require_root "start $*"
+  local id="${1:-}"
+  shift || true
+  [[ -n "${id}" ]] || die "Usage: sudo lt-lab start <mission-id> [--incident]"
+
+  local mode="build"
+  if [[ "${1:-}" == "--incident" ]]; then
+    mode="incident"
+  elif [[ -n "${1:-}" ]]; then
+    die "Unknown option: $1"
+  fi
+
+  local mdir
+  mdir="$(resolve_mission_dir "${id}")"
+  local script="${mdir}/scripts/setup-${mode}.sh"
+  [[ -x "${script}" || -f "${script}" ]] || die "Setup script missing: ${script}"
+
+  printf '%s==> Starting mission %s [%s mode]...%s\n' "${C_BLUE}" "${id}" "${mode}" "${C_RESET}"
+  bash "${script}"
+
+  if [[ "${mode}" == "incident" ]]; then
+    state_update "${id}" '.activePhase = "incident" | .assisted = false | .maxHintTier = 0'
+    printf '\n'
+    cat "${mdir}/03-incident.md"
+  else
+    state_update "${id}" '.activePhase = "build"'
+    printf '\n'
+    cat "${mdir}/02-blueprint.md"
+  fi
+
+  printf '\n%sNext:%s Investigate/work on your VM, then run: %ssudo lt-lab check %s%s\n' \
+    "${C_BOLD}" "${C_RESET}" "${C_GREEN}" "${id}" "${C_RESET}"
+  printf 'Stuck? Run: %ssudo lt-lab hint %s --tier 1%s\n' "${C_YELLOW}" "${id}" "${C_RESET}"
+}
+
+cmd_break() {
+  require_root "break $*"
+  local id="${1:-}"
+  [[ -n "${id}" ]] || die "Usage: sudo lt-lab break <mission-id>"
+
+  local mdir
+  mdir="$(resolve_mission_dir "${id}")"
+  local script="${mdir}/scripts/break-built.sh"
+  [[ -f "${script}" ]] || die "Break script missing: ${script}"
+
+  printf '%s==> Stage 3: Injecting realistic faults into your %s build...%s\n' "${C_YELLOW}" "${id}" "${C_RESET}"
+  bash "${script}"
+  state_update "${id}" '.activePhase = "break"'
+
+  printf '\n%s[ALERT]%s Something in your %s setup just broke.\n' "${C_RED}" "${C_RESET}" "${id}"
+  printf 'Diagnose and repair it on your VM without spoilers, then verify with:\n'
+  printf '  %ssudo lt-lab check %s%s\n' "${C_GREEN}" "${id}" "${C_RESET}"
+}
+
+cmd_hint() {
+  local id="${1:-}"
+  shift || true
+  [[ -n "${id}" ]] || die "Usage: sudo lt-lab hint <mission-id> --tier <1|2|3|4>"
+
+  local tier=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --tier) tier="${2:-}"; shift 2 ;;
+      1|2|3|4) tier="$1"; shift ;;
+      *) die "Unknown option: $1 (expected --tier 1|2|3|4)" ;;
+    esac
+  done
+
+  [[ "${tier}" =~ ^[1-4]$ ]] || die "Specify --tier 1, 2, 3, or 4."
+
+  local mdir
+  mdir="$(resolve_mission_dir "${id}")"
+  local hfile="${mdir}/hints.json"
+  [[ -f "${hfile}" ]] || die "Hints file missing for ${id}"
+
+  local phase
+  phase="$(state_get "${id}" "activePhase" "build")"
+  local bucket="build"
+  [[ "${phase}" == "incident" || "${phase}" == "break" ]] && bucket="incident"
+
+  # Fallback to build bucket if incident bucket is empty
+  if ! jq -e --arg b "${bucket}" --arg t "tier${tier}" '.[$b][$t]' "${hfile}" >/dev/null 2>&1; then
+    bucket="build"
+  fi
+
+  local label text
+  case "${tier}" in
+    1) label="Tier 1 · Where to Look (Triage)" ;;
+    2) label="Tier 2 · Tool & Gotcha" ;;
+    3) label="Tier 3 · Fill-in-the-Blank Skeleton" ;;
+    4) label="Tier 4 · Reference Step (Marks Assisted)" ;;
+  esac
+
+  text="$(jq -r --arg b "${bucket}" --arg t "tier${tier}" '.[$b][$t] // empty' "${hfile}")"
+  [[ -n "${text}" ]] || die "No Tier ${tier} hint found for ${id} (${bucket})."
+
+  if [[ "${tier}" -eq 4 ]]; then
+    state_update "${id}" '.assisted = true | .maxHintTier = 4'
+  else
+    local prev_tier
+    prev_tier="$(state_get "${id}" "maxHintTier" "0")"
+    if [[ "${tier}" -gt "${prev_tier}" ]]; then
+      state_update "${id}" '.maxHintTier = ($t | tonumber)' --arg t "${tier}"
+    fi
+  fi
+
+  printf '%s[%s · %s]%s\n' "${C_YELLOW}" "${id}" "${label}" "${C_RESET}"
+  printf '%s\n' "${text}"
+  if [[ "${tier}" -lt 4 ]]; then
+    printf '\n%sStill stuck? Escalate one notch: sudo lt-lab hint %s --tier %d%s\n' \
+      "${C_DIM}" "${id}" "$((tier + 1))" "${C_RESET}"
+  else
+    printf '\n%sNote: This attempt is marked [Assisted]. Retry cold later without Tier 4!%s\n' \
+      "${C_YELLOW}" "${C_RESET}"
+  fi
+}
+
+cmd_check() {
+  require_root "check $*"
+  local id="${1:-}"
+  shift || true
+  [[ -n "${id}" ]] || die "Usage: sudo lt-lab check <mission-id> [--build|--incident]"
+
+  local phase
+  phase="$(state_get "${id}" "activePhase" "build")"
+  if [[ "${1:-}" == "--build" ]]; then
+    phase="build"
+  elif [[ "${1:-}" == "--incident" ]]; then
+    phase="incident"
+  elif [[ -n "${1:-}" ]]; then
+    die "Unknown option: $1"
+  fi
+
+  local mdir
+  mdir="$(resolve_mission_dir "${id}")"
+
+  local script
+  if [[ "${phase}" == "incident" ]]; then
+    script="${mdir}/scripts/check-incident.sh"
+  else
+    script="${mdir}/scripts/check-build.sh"
+  fi
+  [[ -f "${script}" ]] || die "Check script missing: ${script}"
+
+  printf '%s==> Checking mission %s [%s]...%s\n\n' "${C_BLUE}" "${id}" "${phase}" "${C_RESET}"
+  if LT_LAB_HOME="${LT_LAB_HOME}" bash "${script}"; then
+    local assisted mode proof
+    assisted="$(state_get "${id}" "assisted" "false")"
+    mode="COLD"
+    [[ "${assisted}" == "true" ]] && mode="ASST"
+    proof="$(make_proof_code "${id}" "${mode}")"
+
+    case "${phase}" in
+      build)
+        state_update "${id}" '.buildPassed = true'
+        printf '\n%sNext (Stage 3):%s Test your skills by breaking what you built:\n  %ssudo lt-lab break %s%s\n' \
+          "${C_BOLD}" "${C_RESET}" "${C_YELLOW}" "${id}" "${C_RESET}"
+        ;;
+      break)
+        state_update "${id}" '.breakPassed = true'
+        printf '\n%sNext (Stage 4):%s Ready for the cold on-call incident?\n  %ssudo lt-lab start %s --incident%s\n' \
+          "${C_BOLD}" "${C_RESET}" "${C_GREEN}" "${id}" "${C_RESET}"
+        ;;
+      incident)
+        state_update "${id}" '.incidentPassed = true | .proofCode = $p' --arg p "${proof}"
+        printf '\n%sProof Code:%s %s\n' "${C_BOLD}" "${C_RESET}" "${proof}"
+        printf '%sPost-Mortem Unlocked:%s run %ssudo lt-lab postmortem %s%s\n' \
+          "${C_GREEN}" "${C_RESET}" "${C_BOLD}" "${id}" "${C_RESET}"
+        ;;
+    esac
+    return 0
+  else
+    printf '\n%sFix the [FAIL] item(s) above on your VM and re-run: sudo lt-lab check %s%s\n' \
+      "${C_YELLOW}" "${id}" "${C_RESET}"
+    return 1
+  fi
+}
+
+cmd_postmortem() {
+  local id="${1:-}"
+  local force="${2:-}"
+  [[ -n "${id}" ]] || die "Usage: sudo lt-lab postmortem <mission-id> [--force]"
+
+  local mdir
+  mdir="$(resolve_mission_dir "${id}")"
+  local pm="${mdir}/postmortem.md"
+  [[ -f "${pm}" ]] || die "Post-mortem file missing for ${id}"
+
+  local passed
+  passed="$(state_get "${id}" "incidentPassed" "false")"
+  if [[ "${passed}" != "true" && "${force}" != "--force" ]]; then
+    die "Post-mortem is locked until you pass Stage 4 Cold Incident (or pass --force to view early)."
+  fi
+  cat "${pm}"
+}
+
+cmd_clean() {
+  require_root "clean $*"
+  local id="${1:-}"
+  [[ -n "${id}" ]] || die "Usage: sudo lt-lab clean <mission-id>"
+
+  local mdir
+  mdir="$(resolve_mission_dir "${id}")"
+  local script="${mdir}/scripts/clean.sh"
+  [[ -f "${script}" ]] || die "Clean script missing: ${script}"
+
+  printf '%s==> Cleaning up mission %s...%s\n' "${C_BLUE}" "${id}" "${C_RESET}"
+  bash "${script}"
+  state_update "${id}" 'del(.activePhase)'
+  printf '%s==> Clean complete for %s.%s\n' "${C_GREEN}" "${id}" "${C_RESET}"
+}
+
+cmd_status() {
+  ensure_state_file
+  cmd_list
+  printf '\n%sState file:%s %s\n' "${C_DIM}" "${C_RESET}" "${LT_LAB_STATE_FILE}"
+}
+
+main() {
+  require_cmd jq
+  local cmd="${1:-help}"
+  shift || true
+
+  case "${cmd}" in
+    list) cmd_list "$@" ;;
+    info) cmd_info "$@" ;;
+    start) cmd_start "$@" ;;
+    break) cmd_break "$@" ;;
+    hint) cmd_hint "$@" ;;
+    check) cmd_check "$@" ;;
+    postmortem) cmd_postmortem "$@" ;;
+    clean) cmd_clean "$@" ;;
+    status) cmd_status "$@" ;;
+    help|-h|--help) usage ;;
+    *)
+      printf '%sERROR:%s Unknown command: %s\n\n' "${C_RED}" "${C_RESET}" "${cmd}" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+}
+
+main "$@"
