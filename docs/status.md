@@ -1,22 +1,24 @@
-# Current Status (Keep Under 30 Lines)
+# Current Status (Keep Concise — Single Source of Truth for Fresh Chats)
 
-- **Active Stage:** Stage 1 — On-Prem / Bare-Metal & Linux Systems (UTM Rocky Linux 9/10)
-- **Current Fraction:** Fractions 1–11 complete → **Next: Run `sudo bash vm/verify-stage1.sh` on UTM VM & master Stage 1 cold before Stage 2 (DevOps)**
-- **Last Completed:** Fraction 11 (`linuxtro-labs` CI + `linuxtro` Cloudflare Pages `/labs/` deploy wiring)
+- **Active Stage:** Stage 1 — On-Prem / Bare-Metal & Linux Systems (Rocky Linux 10.3 `aarch64` on UTM, `SELinux Enforcing`, SSH host `lmslab`)
+- **Completed:** Fractions 1–11 (CLI `lt-lab`, Stage 1 Missions `01`–`06` verified 6/6 on UTM VM, `playbook/`, Systems Monograph `web/` viewer deployed at `/labs/`)
+- **Current Focus:** **Stage 1B Expansion — Missions `07`–`12`** (1 atomic Conventional Commit per mission, English-only CLI docs, zero spoilers, per-criterion `[PASS]`/`[FAIL]` grading, then update `vm/verify-stage1.sh` and rebuild `web/`)
 
-## Fraction Queue (Do ONE Per Fresh Session)
-- [x] **Fraction 1:** Repo foundation + Systems Monograph design lock + token-saving structure
-- [x] **Fraction 2:** UTM Rocky Linux 9/10 setup guide & `vm/bootstrap.sh`
-- [x] **Fraction 3:** `cli/lt-lab` MVP + `cli/lib/grading.sh` + `_smoke-test`
-- [x] **Fraction 4:** Stage 1 · Mission `01-systemd-service-ops`
-- [x] **Fraction 5:** Stage 1 · Mission `02-storage-lvm-survival`
-- [x] **Fraction 6:** Stage 1 · Mission `03-networking-firewall`
-- [x] **Fraction 7:** Stage 1 · Mission `04-web-tls-selinux`
-- [x] **Fraction 8:** Stage 1 · Mission `05-boot-recovery-backup`
-- [x] **Fraction 9:** Stage 1 · Mission `06-perf-crash-triage` + `playbook/`
-- [x] **Fraction 10:** Lightweight `web/` viewer (`design/tokens.css` + `design/UI_DESIGN.md`)
-- [x] **Fraction 11:** Wire `dist/labs/` deploy into `linuxtro` Cloudflare Pages workflow
+## Next Queue (Build One Atomic Commit Per Mission)
+- [ ] **Mission 07 (`07-cli-log-forensics`):** Must-understand CLI tools (`find`, `grep -E`, `awk`, `sed`, `sort | uniq -c`, `cut`, `jq`, pipes & `2>&1`) — log & file forensics + safe config repair.
+- [ ] **Mission 08 (`08-bash-ops-scripting`):** Production Bash scripting (`set -euo pipefail`, quoting `"$var"`, exit codes, `trap`, `bash -x`) — write & debug a broken ops maintenance script.
+- [ ] **Mission 09 (`09-users-sudo-acls`):** Multi-team shared folders (`setgid`, sticky bit, `setfacl`/`getfacl`), groups, and least-privilege `/etc/sudoers.d/` rules verified via `visudo -c`.
+- [ ] **Mission 10 (`10-ssh-hardening-audit`):** Real `sshd` hardening (`PermitRootLogin no`, key-only auth, `AllowUsers`, `sshd -t`/`sshd -T`) using an **isolated secondary `sshd` instance on port `2222`** (NEVER touch host port 22 or lock out `ssh lmslab`).
+- [ ] **Mission 11 (`11-disk-inodes-openfiles-sysctl`):** Hidden disk-full outage (deleted-but-open log file found via `lsof`/`/proc/<pid>/fd`), inode exhaustion (`df -i`), and persistent `/etc/sysctl.d/` tuning.
+- [ ] **Mission 12 (`12-stage1-capstone-outage`):** Stage 1 Boss Fight — combined multi-layer outage (Storage/LVM + Systemd + Firewalld + Nginx/SELinux + Broken Ops Script) on one VM.
+- [ ] **Wrap-up:** Update `vm/verify-stage1.sh` for all 12 missions, run `web/` `npm run build` anti-spoiler check, verify `6` → `12` missions bundled.
+
+## Career Roadmap (Do NOT Start Next Stage Until Current Stage Is Mastered Cold)
+- **Stage 1:** On-Prem / Bare-Metal & Linux Systems (`01`–`12`) ← **ACTIVE**
+- **Stage 2:** DevOps (Git, rootless Podman/Docker, Bash/Ansible automating Stage 1 servers, CI/CD, Prometheus)
+- **Stage 3:** Cloud Infrastructure (Terraform IaC, Cloud VPC/IAM/Storage, local `k3s`/Kubernetes)
+- **Stage 4:** Backend / Software Engineer (Go APIs + Postgres + `go test -race`, deployed onto Stage 1–3 infra)
 
 ## Target Reference Docs (Load ONLY When Needed)
-- UI styling/layout (Fraction 10 only): `design/tokens.css`, `design/UI_DESIGN.md`
-- Mission authoring (Fractions 4–9): `.agents/skills/build-mission/SKILL.md`
+- Mission authoring rules: `.agents/skills/build-mission/SKILL.md` + `cli/lib/grading.sh`
+- UI styling/layout (`web/` only): `design/tokens.css`, `design/UI_DESIGN.md`
