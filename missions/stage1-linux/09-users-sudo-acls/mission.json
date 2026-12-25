@@ -1,0 +1,17 @@
+{
+  "id": "09-users-sudo-acls",
+  "titleEn": "Multi-Team Users, POSIX ACLs & Least-Privilege Sudo",
+  "stage": "stage1-linux",
+  "summaryEn": "Configure multi-team shared directories with setgid, sticky bit, and default POSIX ACLs (setfacl/getfacl), diagnose ACL mask lockouts, and enforce least-privilege /etc/sudoers.d/ rules verified with visudo.",
+  "estimatedMinutes": 45,
+  "referenceLinks": [
+    {
+      "label": "Linuxtro — Users, Permissions, ACLs & Sudo",
+      "url": "https://linuxtro.com/"
+    },
+    {
+      "label": "Red Hat / Rocky Linux — Access Control Lists & Sudoers",
+      "url": "https://docs.rockylinux.org/"
+    }
+  ]
+}
