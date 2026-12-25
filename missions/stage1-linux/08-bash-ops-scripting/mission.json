@@ -1,0 +1,17 @@
+{
+  "id": "08-bash-ops-scripting",
+  "titleEn": "Production Bash Ops Scripting & Debugging",
+  "stage": "stage1-linux",
+  "summaryEn": "Write and debug production-safe Bash maintenance scripts with strict mode (set -euo pipefail), space-safe quoting, real exit codes, EXIT traps for temp/lock cleanup, and bash -x execution tracing.",
+  "estimatedMinutes": 45,
+  "referenceLinks": [
+    {
+      "label": "Linuxtro — Shell Scripting & Automation",
+      "url": "https://linuxtro.com/"
+    },
+    {
+      "label": "GNU Bash Reference Manual — The Set Builtin",
+      "url": "https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html"
+    }
+  ]
+}

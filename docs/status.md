@@ -6,7 +6,7 @@
 
 ## Next Queue (Build One Atomic Commit Per Mission)
 - [x] **Mission 07 (`07-cli-log-forensics`):** Must-understand CLI tools (`find`, `grep -E`, `awk`, `sed`, `sort | uniq -c`, `cut`, `jq`, pipes & `2>&1`) — log & file forensics + safe config repair *(authored; ready for UTM VM verification)*.
-- [ ] **Mission 08 (`08-bash-ops-scripting`):** Production Bash scripting (`set -euo pipefail`, quoting `"$var"`, exit codes, `trap`, `bash -x`) — write & debug a broken ops maintenance script.
+- [x] **Mission 08 (`08-bash-ops-scripting`):** Production Bash scripting (`set -euo pipefail`, quoting `"$var"`, exit codes, `trap`, `bash -x`) — write & debug a broken ops maintenance script *(authored; ready for UTM VM verification)*.
 - [ ] **Mission 09 (`09-users-sudo-acls`):** Multi-team shared folders (`setgid`, sticky bit, `setfacl`/`getfacl`), groups, and least-privilege `/etc/sudoers.d/` rules verified via `visudo -c`.
 - [ ] **Mission 10 (`10-ssh-hardening-audit`):** Real `sshd` hardening (`PermitRootLogin no`, key-only auth, `AllowUsers`, `sshd -t`/`sshd -T`) using an **isolated secondary `sshd` instance on port `2222`** (NEVER touch host port 22 or lock out `ssh lmslab`).
 - [ ] **Mission 11 (`11-disk-inodes-openfiles-sysctl`):** Hidden disk-full outage (deleted-but-open log file found via `lsof`/`/proc/<pid>/fd`), inode exhaustion (`df -i`), and persistent `/etc/sysctl.d/` tuning.
