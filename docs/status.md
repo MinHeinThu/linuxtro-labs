@@ -5,7 +5,7 @@
 - **Current Focus:** **Stage 1B Expansion — Missions `07`–`12`** (1 atomic Conventional Commit per mission, English-only CLI docs, zero spoilers, per-criterion `[PASS]`/`[FAIL]` grading, then update `vm/verify-stage1.sh` and rebuild `web/`)
 
 ## Next Queue (Build One Atomic Commit Per Mission)
-- [ ] **Mission 07 (`07-cli-log-forensics`):** Must-understand CLI tools (`find`, `grep -E`, `awk`, `sed`, `sort | uniq -c`, `cut`, `jq`, pipes & `2>&1`) — log & file forensics + safe config repair.
+- [x] **Mission 07 (`07-cli-log-forensics`):** Must-understand CLI tools (`find`, `grep -E`, `awk`, `sed`, `sort | uniq -c`, `cut`, `jq`, pipes & `2>&1`) — log & file forensics + safe config repair *(authored; ready for UTM VM verification)*.
 - [ ] **Mission 08 (`08-bash-ops-scripting`):** Production Bash scripting (`set -euo pipefail`, quoting `"$var"`, exit codes, `trap`, `bash -x`) — write & debug a broken ops maintenance script.
 - [ ] **Mission 09 (`09-users-sudo-acls`):** Multi-team shared folders (`setgid`, sticky bit, `setfacl`/`getfacl`), groups, and least-privilege `/etc/sudoers.d/` rules verified via `visudo -c`.
 - [ ] **Mission 10 (`10-ssh-hardening-audit`):** Real `sshd` hardening (`PermitRootLogin no`, key-only auth, `AllowUsers`, `sshd -t`/`sshd -T`) using an **isolated secondary `sshd` instance on port `2222`** (NEVER touch host port 22 or lock out `ssh lmslab`).
