@@ -26,6 +26,8 @@ function renderInline(text: string): ReactNode[] {
   return tokens;
 }
 
+const HEADING_RE = /^(#{1,6})\s+(.*)$/;
+
 export function MarkdownView({ markdown }: { markdown: string }) {
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
   const elements: ReactNode[] = [];
@@ -57,14 +59,14 @@ export function MarkdownView({ markdown }: { markdown: string }) {
       continue;
     }
 
-    if (trimmed.startsWith("# ")) {
-      elements.push(<h2 key={key++}>{renderInline(trimmed.slice(2))}</h2>);
-      i++;
-      continue;
-    }
-
-    if (trimmed.startsWith("## ")) {
-      elements.push(<h3 key={key++}>{renderInline(trimmed.slice(3))}</h3>);
+    const heading = HEADING_RE.exec(trimmed);
+    if (heading) {
+      const level = heading[1].length;
+      const content = renderInline(heading[2]);
+      if (level === 1) elements.push(<h2 key={key++}>{content}</h2>);
+      else if (level === 2) elements.push(<h3 key={key++}>{content}</h3>);
+      else if (level === 3) elements.push(<h4 key={key++}>{content}</h4>);
+      else elements.push(<h5 key={key++}>{content}</h5>);
       i++;
       continue;
     }
@@ -121,12 +123,18 @@ export function MarkdownView({ markdown }: { markdown: string }) {
     while (
       i < lines.length &&
       lines[i].trim() !== "" &&
-      !lines[i].trim().startsWith("#") &&
+      !HEADING_RE.test(lines[i].trim()) &&
       !lines[i].trim().startsWith("```") &&
       !lines[i].trim().startsWith("> ") &&
       !/^(\d+\.|-)\s+/.test(lines[i].trim())
     ) {
       paraLines.push(lines[i].trim());
+      i++;
+    }
+    // Safety net: every loop pass MUST consume at least one line. If no branch above
+    // recognised this line, render it as plain text so the parser can never spin forever.
+    if (paraLines.length === 0) {
+      paraLines.push(trimmed);
       i++;
     }
     elements.push(<p key={key++}>{renderInline(paraLines.join(" "))}</p>);

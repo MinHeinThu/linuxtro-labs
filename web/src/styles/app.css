@@ -132,6 +132,16 @@ h3 {
   color: var(--fg);
 }
 
+h4,
+h5 {
+  font-family: var(--sans);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 14px 0 6px;
+  color: var(--fg);
+}
+
 .lead {
   color: var(--fg-2);
   font-size: 0.98rem;
