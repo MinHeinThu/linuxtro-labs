@@ -7,8 +7,8 @@
 ## Next Queue (Build One Atomic Commit Per Mission)
 - [x] **Mission 07 (`07-cli-log-forensics`):** Must-understand CLI tools (`find`, `grep -E`, `awk`, `sed`, `sort | uniq -c`, `cut`, `jq`, pipes & `2>&1`) — log & file forensics + safe config repair *(authored; ready for UTM VM verification)*.
 - [x] **Mission 08 (`08-bash-ops-scripting`):** Production Bash scripting (`set -euo pipefail`, quoting `"$var"`, exit codes, `trap`, `bash -x`) — write & debug a broken ops maintenance script *(verified on UTM VM)*.
-- [x] **Mission 09 (`09-users-sudo-acls`):** Multi-team shared folders (`setgid`, sticky bit, `setfacl`/`getfacl`), groups, and least-privilege `/etc/sudoers.d/` rules verified via `visudo -c` *(authored; ready for UTM VM verification)*.
-- [ ] **Mission 10 (`10-ssh-hardening-audit`):** Real `sshd` hardening (`PermitRootLogin no`, key-only auth, `AllowUsers`, `sshd -t`/`sshd -T`) using an **isolated secondary `sshd` instance on port `2222`** (NEVER touch host port 22 or lock out `ssh lmslab`).
+- [x] **Mission 09 (`09-users-sudo-acls`):** Multi-team shared folders (`setgid`, sticky bit, `setfacl`/`getfacl`), groups, and least-privilege `/etc/sudoers.d/` rules verified via `visudo -c` *(verified on UTM VM)*.
+- [x] **Mission 10 (`10-ssh-hardening-audit`):** Real `sshd` hardening (`PermitRootLogin no`, key-only auth, `AllowUsers`, `sshd -t`/`sshd -T`) using an **isolated secondary `sshd` instance on port `2222`** (NEVER touch host port 22 or lock out `ssh lmslab`) *(authored; ready for UTM VM verification)*.
 - [ ] **Mission 11 (`11-disk-inodes-openfiles-sysctl`):** Hidden disk-full outage (deleted-but-open log file found via `lsof`/`/proc/<pid>/fd`), inode exhaustion (`df -i`), and persistent `/etc/sysctl.d/` tuning.
 - [ ] **Mission 12 (`12-stage1-capstone-outage`):** Stage 1 Boss Fight — combined multi-layer outage (Storage/LVM + Systemd + Firewalld + Nginx/SELinux + Broken Ops Script) on one VM.
 - [ ] **Wrap-up:** Update `vm/verify-stage1.sh` for all 12 missions, run `web/` `npm run build` anti-spoiler check, verify `6` → `12` missions bundled.

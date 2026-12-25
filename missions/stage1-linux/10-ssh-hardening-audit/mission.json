@@ -1,0 +1,17 @@
+{
+  "id": "10-ssh-hardening-audit",
+  "titleEn": "OpenSSH Server Hardening, Key Auth & SELinux Audit",
+  "stage": "stage1-linux",
+  "summaryEn": "Configure, harden, and troubleshoot an isolated secondary sshd instance on loopback ports 2222/2223 (never touching host port 22) using sshd -t/-T, Ed25519 keys, AllowUsers, StrictModes, and SELinux port labeling.",
+  "estimatedMinutes": 45,
+  "referenceLinks": [
+    {
+      "label": "Linuxtro — SSH Hardening & Linux Security",
+      "url": "https://linuxtro.com/"
+    },
+    {
+      "label": "OpenSSH Manual — sshd_config(5)",
+      "url": "https://man.openbsd.org/sshd_config"
+    }
+  ]
+}
