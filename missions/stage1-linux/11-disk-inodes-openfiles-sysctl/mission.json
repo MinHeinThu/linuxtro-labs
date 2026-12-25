@@ -1,0 +1,17 @@
+{
+  "id": "11-disk-inodes-openfiles-sysctl",
+  "titleEn": "Hidden Disk Full, Inode Exhaustion & Persistent Sysctl Tuning",
+  "stage": "stage1-linux",
+  "summaryEn": "Diagnose and resolve classic Linux storage and kernel outages on isolated loopback filesystems: deleted-but-open log files (/proc/<pid>/fd & lsof), 100% inode exhaustion (df -i), and persistent /etc/sysctl.d/ precedence tuning.",
+  "estimatedMinutes": 45,
+  "referenceLinks": [
+    {
+      "label": "Linuxtro — Storage, Procfs & Kernel Tuning",
+      "url": "https://linuxtro.com/"
+    },
+    {
+      "label": "Linux Kernel Docs — Sysctl Parameters",
+      "url": "https://docs.kernel.org/admin-guide/sysctl/index.html"
+    }
+  ]
+}
