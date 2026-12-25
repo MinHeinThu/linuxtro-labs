@@ -1,17 +1,18 @@
 {
   "id": "07-cli-log-forensics",
+  "order": 7,
   "titleEn": "CLI Log & File Forensics (grep, awk, sed, find, jq, pipes)",
   "stage": "stage1-linux",
   "summaryEn": "Investigate multi-file gateway and JSON-lines logs, capture combined stdout/stderr streams, hunt unsafe file permissions with find, and perform safe in-place config remediation without corrupting raw forensic evidence.",
   "estimatedMinutes": 50,
   "referenceLinks": [
     {
-      "label": "Linux Text Processing & Pipes (linuxtro)",
-      "url": "https://linuxtro.com/docs/linux-essentials/text-processing"
+      "label": "Linuxtro Ch.7 — System Configuration & Logging",
+      "path": "/#/chapter/ch07-system-config"
     },
     {
-      "label": "File Search & Permissions (linuxtro)",
-      "url": "https://linuxtro.com/docs/linux-essentials/find-and-permissions"
+      "label": "Linuxtro Ch.8 — Processes & Resources",
+      "path": "/#/chapter/ch08-processes-and-resources"
     }
   ]
 }

@@ -39,14 +39,21 @@ if (fs.existsSync(MISSIONS_DIR)) {
         ? JSON.parse(fs.readFileSync(hintsPath, "utf8"))
         : { build: {}, incident: {} };
 
+      const idOrderMatch = String(meta.id || missionDir).match(/^(\d+)/);
+      const parsedOrder = idOrderMatch ? Number.parseInt(idOrderMatch[1], 10) : 99;
+      const normalizedRefs = (meta.referenceLinks ?? []).map((ref) => ({
+        label: ref.label ?? ref.title ?? "Reference",
+        path: ref.path ?? ref.url ?? "#",
+      }));
+
       missions.push({
         id: meta.id,
         stage: meta.stage || stageName,
-        order: meta.order ?? 99,
+        order: meta.order ?? parsedOrder,
         titleEn: meta.titleEn,
         summaryEn: meta.summaryEn || "",
         estimatedMinutes: meta.estimatedMinutes ?? 45,
-        referenceLinks: meta.referenceLinks ?? [],
+        referenceLinks: normalizedRefs,
         discoverMd: readIfExists(path.join(mPath, "01-discover.md")),
         blueprintMd: readIfExists(path.join(mPath, "02-blueprint.md")),
         incidentMd: readIfExists(path.join(mPath, "03-incident.md")),
